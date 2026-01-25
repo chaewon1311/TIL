@@ -1,0 +1,269 @@
+users = [
+    {"user_id":1,"age":25,"country":"KR","is_paid":False},
+    {"user_id":2,"age":32,"country":"KR","is_paid":True},
+    {"user_id":3,"age":29,"country":"US","is_paid":False},
+    {"user_id":4,"age":41,"country":"US","is_paid":True},
+    {"user_id":5,"age":36,"country":"KR","is_paid":True},
+]
+     
+
+df.shape
+df.describe()
+df.head() # 기본 5행 확인
+
+df.tail(n=2) # 행의 갯수 직접 조정
+
+
+# 컬럼별 자료형(type) 확인
+types_ex = df.dtypes
+
+# 유료 사용자(is_paid == True)의 나이만 출력해 보세요.
+for user in users:
+    if user['is_paid'] == True:
+    # if user['is_paid']:
+        print(user['age'])
+
+값을 기준으로 정렬하는 df.sort_values()
+행의 이름을 기준으로 정렬하는 df.sort_index()
+
+원본 데이터 프레임 바꾸기
+df.sort_values(by='Salary',inplace=True)
+
+# 내림차순 정렬
+df.sort_values(by='Age', ascending=False)
+
+# 여러컬럼을 기준으로 정렬
+df.sort_values(by=['Office','Salary'],ascending=[True,False])
+
+#고유값 확인
+df['Brand'].unique()
+df['Release'].value_counts(normalize=True)
+
+#평균
+df.mean(numeric_only=True)
+
+#중앙값
+df.median(numeric_only=True)
+
+#최빈값
+df['Position'].mode()
+
+#분산
+df.var(numeric_only=True)
+
+#표준편차
+df.std(numeric_only=True)
+
+#범위
+salary_range = df['Salary'].max() - df['Salary'].min()
+salary_range
+
+#표준편차
+Q1 = df['Salary'].quantile(0.25)
+Q3 = df['Salary'].quantile(0.75)
+
+df.sum(numeric_only=True,axis=1)
+
+ iloc : 위치 기반 인덱싱
+# 가장 첫번째 행 선택
+ratings.iloc[0]
+
+loc : 라벨 기반 인덱싱
+ratings.loc[0:3,'Age':'Occupation']
+
+필터링
+ratings[ratings['Occupation'] == 'Artist']
+
+condition1 = ratings['Occupation'] == 'Artist'
+condition2 = ratings['Age'] >= 30
+ratings[condition1 | condition2] or
+filtered_ratings = ratings.loc[condition1 & condition2,['Occupation','Age','Rating']] and
+
+ratings.loc[
+    (ratings['Genre'] == 'Romance')|(ratings['Genre'] == 'Comedy')|(ratings['Genre']== 'Drama'),:
+]
+
+
+# 접근한 위치에 할당
+# df.iloc[0,0] = 100
+
+
+# 하나의 값으로 새로운 열 추가
+df['C'] = True
+
+
+# 조건에 따라 값 수정 가능
+df.loc[df['A'] >= 100,'B'] = 50
+
+df = pd.DataFrame({
+'old_name': [1,2,3],
+'value': [10,20,30]
+})
+df
+
+#중복확인
+df.duplicated()
+
+#중복삭
+df.drop_duplicates(subset=['name','age'])
+
+#시각화
+tips['total_bill'].plot(kind='hist',bins=20)
+
+tips['total_bill'].plot(kind='box')
+
+
+tips.plot.scatter(x='total_bill',y='tip')
+
+plt.title('팁과 영수금액 간 관계')
+sns.scatterplot(data=tips, x='total_bill', y='tip', hue='time')
+<Axes: title={'center': '팁과 영수금액 간 관계'}, xlabel='total_bill', ylabel='tip'>
+
+vc.plot.bar()
+
+
+vc.plot.pie(autopct='%1.1f%%',startangle=90);
+
+#결측치
+titanic.isnull()
+titanic.isnull().sum()
+
+
+missing_values = titanic.isnull().sum()
+missing_values[missing_values > 0].plot.barh(color='blue')
+
+# 결측치 발생한 모든 행 삭제
+titanic_clean = titanic.dropna()
+
+
+# 소문자 변환
+df['Names'].str.lower()
+
+# 대문자 변환
+df['Names'].str.upper()
+
+# 앞에 공백이 존재하기 때문에, jane smith라고 나옴
+df['Names'].str.capitalize()
+
+
+# 포함여부
+# 필터링과 함께 쓰임
+df['Email'].str.contains('example.com')
+
+
+# 문자열 치환
+
+df['Email'].str.replace('com','co.kr')
+
+
+# 문자열 분할
+df['Email'].str.split('@')
+
+
+tips_clean.groupby('day',observed=False)['total_bill'].sum()
+
+tips_clean.groupby('sex')['tip'].agg(['sum','mean','size'])
+
+
+pd.concat() : 행방향 / 열방향 단순 연결
+
+pd.merge(df_left, df_right, on='K', how='inner')
+
+pd.merge(df_left, df_right, on='K', how='left')
+
+
+long_df = pd.DataFrame({
+    'Date': ['2021-01-01', '2021-01-01', '2021-01-02', '2021-01-02'],
+    'Type': ['A', 'B', 'A', 'B'],
+    'Value': [100, 200, 300, 400]
+})
+
+
+# figure level
+
+fmri = sns.load_dataset('fmri')
+sns.relplot(data=fmri, kind='line',
+            x='timepoint',y='signal',
+            estimator='mean', # 여러개가 들어왔을 때, 추정하는 방법
+            errorbar=None # 여러개가 들어 왔을 때, 그 면적도 보여줌
+            )
+     
+     
+sns.displot(data=penguins,kind='hist',x='flipper_length_mm',
+            hue='species',bins=20)
+
+            
+sns.displot(data=penguins, x='flipper_length_mm',kind='kde',hue='species')
+
+
+gb = titanic.groupby(['class']).agg({'survived':'mean',
+                                'fare':'mean',
+                                'age':'max',
+                                'sex':'size'}).rename({'sex':'size'},axis=1)
+
+gb
+
+sns.heatmap(gb)
+
+
+
+sns.pairplot(data=penguins,
+             diag_kind='kde',
+             hue='species')
+             
+
+
+penguins[penguins['species'] == 'Adelie'].corr(numeric_only=True)
+
+datetime.datetime(2026, 1, 16, 7, 4, 28, 569845)
+
+now.year
+
+now.weekday()
+
+datetime.datetime(2025, 3, 27, 0, 0)
+
+df['event_time'].dt.weekday
+
+df['weekday'] = df['weekday'].map({0:'Mon',1:'Tue',2:'Wed',
+                                   3:'Thur',4:'Fri',5:'Sat',
+                                   6:'Sun'})
+
+df = df.set_index('pickup').sort_index()
+
+morning = df.between_time('07:00','09:00').copy()
+morning.head() 
+
+
+# 기간 필터링
+df['2019-03-01':'2019-03-10']
+
+cumsum
+cummax
+cummin
+morning['fare_cumsum'] = morning['fare'].cumsum()
+
+
+# 누적평균 구하기
+morning['fare_cumave'] = (morning['fare'].cumsum() / range(1, len(morning) + 1))
+
+(2) 앞 뒤 값 대체 : ffill / bfill
+df['fare'].ffill()
+# 0번째 위치한 결측은 채워지지 못함 (그 앞에 값이 없기 때문에)
+# 4번째 위치한 결측은 3번째 값으로 채워짐
+
+## (1) 결측값을 특정 값으로 채우기
+## (1-1) 결측값을 숫자 0 으로 채우기
+df_0 = df.fillna(0)
+
+
+(3) 결측치 보간 : interpolate
+선형보간 : method="linear"
+시간보간 : method="time"
+
+df['fare'].interpolate(method='linear')
+
+
+daily_fare = df.resample('D')['fare'].sum()
+daily_fare.head()
+     
